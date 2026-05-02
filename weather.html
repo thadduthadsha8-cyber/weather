@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<style>
+    body { font-family: Arial; display: flex; justify-content: center; margin-top: 50px; 
+background: #87CEEB;}
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px 
+rgba(0,0,0,0.2); text-align: center; width: 300px;}
+    input { padding: 8px; width: 60%; }
+    button { padding: 8px; background: #333; color: white; border: none; cursor: pointer; }
+</style>
+<body>
+    <div class="card">
+        <h2>Live Weather</h2>
+        <input type="text" id="cityInput" placeholder="Enter city name">
+        <button id="searchBtn">Search</button>
+        <div id="weatherDisplay">
+            <h1 id="cityName">--</h1>
+            <h2 id="temperature">-- °C</h2>
+            <p id="description">--</p>
+        </div>
+    </div>
+    <script>
+        // --- 1. SETUP --
+        const apiKey = "ba8359850909315ec12e01ae76b24aa1"; // Keep the quotes!
+        const searchBtn = document.getElementById('searchBtn');
+        const cityInput = document.getElementById('cityInput');
+        // --- 2. THE ASYNC FUNCTION --
+        async function fetchWeather(city) {
+            try {
+                // Construct the URL dynamically
+                const url = `https://api.openweathermap.org/data/2.5/weather?
+q=${city}&appid=${apiKey}&units=metric`;
+                
+                // Fetch the data
+                const response = await fetch(url);
+                
+                // Error handling (e.g., if user types a city that doesn't exist)
+                if (!response.ok) {
+                    alert("City not found!");
+                    return;
+                }
+                // Parse the JSON
+                const data = await response.json();
+                // Update the DOM
+                document.getElementById('cityName').textContent = data.name;
+                document.getElementById('temperature').textContent = 
+Math.round(data.main.temp) + " °C";
+                document.getElementById('description').textContent = 
+data.weather[0].description.toUpperCase();
+                // Save to localStorage
+                localStorage.setItem('lastSearchedCity', city);
+            } catch (error) {
+                console.log("Something went wrong:", error);
+            }
+        }
+        // --- 3. EVENT LISTENER --
+        searchBtn.addEventListener('click', () => {
+            const requestedCity = cityInput.value;
+            if(requestedCity !== "") {
+                fetchWeather(requestedCity);
+            }
+        });
+
+        window.addEventListener('load',() =>{
+         const savedCity=localStorage.getItem('lastSearchedCity');
+         if(savedCity){
+             cityInput.value=savedCity;
+             fetchWeather(savedCity);
+        }
+
+        })
+        
+    </script>
+</body>
+</html>
